@@ -1,5 +1,6 @@
 import datetime
 from typing import Literal
+
 from fastapi import APIRouter, Depends, Security
 from fastapi import Query as QueryParam
 from fastapi.responses import Response
@@ -56,7 +57,10 @@ from ukrdc_fastapi.query.delete import (
 from ukrdc_fastapi.query.messages import select_messages_related_to_patientrecord
 from ukrdc_fastapi.schemas.audit import AuditEventSchema
 from ukrdc_fastapi.schemas.delete import DeletePidRequest, DeletePIDResponseSchema
-from ukrdc_fastapi.schemas.message import MessageSchema, MinimalMessageSchema, FeedMessagesPage
+from ukrdc_fastapi.schemas.message import (
+    FeedMessagesPage,
+    MinimalMessageSchema,
+)
 from ukrdc_fastapi.schemas.patientrecord import (
     DialysisSessionSchema,
     PatientRecordSchema,
@@ -220,6 +224,7 @@ def patient_messages(
         sorter.sort(stmt),
         additional_data={"feed_specific": feed_specific},
     )
+
 
 @router.get(
     "/{pid}/latest_message",

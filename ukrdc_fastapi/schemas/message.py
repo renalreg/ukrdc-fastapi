@@ -80,6 +80,7 @@ class MessageSchema(MinimalMessageSchema):
                 return cls._channel_id_name_map.get(channel_id)
         return None
 
+
 class FeedMessagesPage(Page[MessageSchema]):
     """A page of messages, plus whether they're filtered to the record's feed"""
 

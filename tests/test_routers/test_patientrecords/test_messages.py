@@ -5,7 +5,6 @@ from ukrdc_fastapi.config import configuration
 
 from ...utils import days_ago
 
-
 MESSAGES_URL = f"{configuration.base_url}/patientrecords/{PID_1}/messages"
 
 
