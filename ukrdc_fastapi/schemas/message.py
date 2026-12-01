@@ -3,6 +3,8 @@ from typing import Annotated, ClassVar
 
 from pydantic import BeforeValidator, Field, ValidationInfo, field_validator
 
+from ukrdc_fastapi.utils.paginate import Page
+
 from .base import OrmModel
 
 
@@ -77,3 +79,12 @@ class MessageSchema(MinimalMessageSchema):
             if channel_id:
                 return cls._channel_id_name_map.get(channel_id)
         return None
+
+class FeedMessagesPage(Page[MessageSchema]):
+    """A page of messages, plus whether they're filtered to the record's feed"""
+
+    feed_specific: bool = Field(
+        False,
+        serialization_alias="feedSpecific",
+        description="True if only messages whose source matches the record's sending extract are included",
+    )

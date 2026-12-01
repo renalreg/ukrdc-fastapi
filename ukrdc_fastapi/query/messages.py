@@ -193,6 +193,7 @@ def select_messages_related_to_patientrecord(
     channels: list[str] | None = None,
     since: datetime.datetime | None = None,
     until: datetime.datetime | None = None,
+    sending_extract: str | None = None,
 ) -> Select:
     national_ids: list[str] = [
         number.patientid
@@ -200,7 +201,7 @@ def select_messages_related_to_patientrecord(
         if number.numbertype == "NI" and number.patientid is not None
     ]
 
-    return select_messages(
+    stmt = select_messages(
         statuses=statuses,
         channels=channels,
         nis=national_ids,
@@ -208,3 +209,8 @@ def select_messages_related_to_patientrecord(
         since=since,
         until=until,
     )
+
+    if sending_extract is not None:
+        stmt = stmt.where(Message.source == sending_extract)
+
+    return stmt
