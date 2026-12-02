@@ -4523,14 +4523,14 @@ zstd = ["backports-zstd (>=1.0.0) ; python_version < \"3.14\""]
 
 [[package]]
 name = "uvicorn"
-version = "0.54.0"
+version = "0.55.0"
 description = "The lightning-fast ASGI server."
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "uvicorn-0.54.0-py3-none-any.whl", hash = "sha256:505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf"},
-    {file = "uvicorn-0.54.0.tar.gz", hash = "sha256:a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620"},
+    {file = "uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d"},
+    {file = "uvicorn-0.55.0.tar.gz", hash = "sha256:b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c"},
 ]
 
 [package.dependencies]
@@ -4576,25 +4576,22 @@ test = ["pytest", "pytest-cov"]
 
 [[package]]
 name = "xsdata"
-version = "26.10"
+version = "26.11.1"
 description = "Python XML Binding"
 optional = false
-python-versions = ">=3.10"
+python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "xsdata-26.10-py3-none-any.whl", hash = "sha256:37a697d60db1396a0431750486744a7e0491fd60669751d95e3ede08f034e0c6"},
-    {file = "xsdata-26.10.tar.gz", hash = "sha256:4bc944d9fa3955f84ecebb83c677e2f681687c002a777731a21104e8360a7522"},
+    {file = "xsdata-26.11.1-py3-none-any.whl", hash = "sha256:8e007d2eac8d7ebafc52221651d0a17e17c4bcccd8819306f5ee5c8ec0bdd7f0"},
+    {file = "xsdata-26.11.1.tar.gz", hash = "sha256:e32e3fc32ff70243c99efe04dd61965d7f55e54e475ed9b55ba80c033438ac92"},
 ]
-
-[package.dependencies]
-typing-extensions = ">=4.12.0"
 
 [package.extras]
 cli = ["click (>=8.0.0)", "jinja2 (>=3.0.0)", "ruff (>=0.9.8)", "toposort (>=1.9)"]
 docs = ["markdown-exec[ansi]", "mkdocs", "mkdocs-gen-files", "mkdocs-literate-nav", "mkdocs-material", "mkdocs-minify-plugin", "mkdocstrings[python]"]
 lxml = ["lxml (>=5.0.0)"]
 soap = ["requests (>=2.28.0)"]
-test = ["pre-commit (>=3.0.0)", "pytest (>=8.0.0)", "pytest-benchmark (>=4.0.0)", "pytest-cov (>=5.0.0)"]
+test = ["pre-commit (>=3.0.0)", "pytest (>=8.0.0,<9.3)", "pytest-benchmark (>=4.0.0)", "pytest-cov (>=5.0.0)"]
 
 [[package]]
 name = "yarl"
