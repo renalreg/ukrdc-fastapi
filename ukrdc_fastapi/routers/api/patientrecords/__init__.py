@@ -1,5 +1,4 @@
 import datetime
-from typing import Literal
 
 from fastapi import APIRouter, Depends, Security
 from fastapi import Query as QueryParam
@@ -57,10 +56,7 @@ from ukrdc_fastapi.query.delete import (
 from ukrdc_fastapi.query.messages import select_messages_related_to_patientrecord
 from ukrdc_fastapi.schemas.audit import AuditEventSchema
 from ukrdc_fastapi.schemas.delete import DeletePidRequest, DeletePIDResponseSchema
-from ukrdc_fastapi.schemas.message import (
-    FeedMessagesPage,
-    MinimalMessageSchema,
-)
+from ukrdc_fastapi.schemas.message import MessageSchema, MinimalMessageSchema
 from ukrdc_fastapi.schemas.patientrecord import (
     DialysisSessionSchema,
     PatientRecordSchema,
@@ -162,7 +158,7 @@ def patient_audit(
 
 @router.get(
     "/{pid}/messages",
-    response_model=FeedMessagesPage,
+    response_model=Page[MessageSchema],
     dependencies=[Security(auth.permission(Permissions.READ_RECORDS))],
 )
 def patient_messages(
@@ -171,7 +167,7 @@ def patient_messages(
     until: datetime.datetime | None = None,
     status: list[str] | None = QueryParam(None),
     channel: list[str] | None = QueryParam(None),
-    feed_filter: Literal["auto", "feed", "all"] = "all",
+    feed_only: bool = False,
     user: UKRDCUser = Security(get_current_user),
     errorsdb: Session = Depends(get_errorsdb),
     sorter: SQLASorter = ERROR_SORTER,
@@ -181,34 +177,18 @@ def patient_messages(
     Retreive a list of messages related to a particular patient record.
     By default returns message created within the last 365 days.
 
-    `feed_filter` controls filtering by the record's feed:
-    - all: all messages for the patient at the record's facility (default)
-    - feed: only messages whose source matches the record's sending extract
-    - auto: feed if any such messages exist, otherwise all (for the initial frontend request)
+    If `feed_only` is true, only messages whose source matches the record's
+    sending extract are returned.
     """
-
-    def build_stmt(sending_extract: str | None = None):
-        stmt = select_messages_related_to_patientrecord(
-            patient_record,
-            statuses=status,
-            channels=channel,
-            since=since,
-            until=until,
-            sending_extract=sending_extract,
-        )
-        return apply_message_list_permissions(stmt, user)
-
-    feed_specific = False
-    if feed_filter == "feed":
-        feed_specific = True
-    elif feed_filter == "auto":
-        # Older messages may have no source, so only filter if there's at least one match
-        first_feed_message = errorsdb.scalars(
-            build_stmt(patient_record.sendingextract).limit(1)
-        ).first()
-        feed_specific = first_feed_message is not None
-
-    stmt = build_stmt(patient_record.sendingextract if feed_specific else None)
+    stmt = select_messages_related_to_patientrecord(
+        patient_record,
+        statuses=status,
+        channels=channel,
+        since=since,
+        until=until,
+        sending_extract=(patient_record.sendingextract if feed_only else None),
+    )
+    stmt = apply_message_list_permissions(stmt, user)
 
     # Add audit events
     audit.add_event(
@@ -219,11 +199,73 @@ def patient_messages(
             Resource.PATIENT_RECORD, patient_record.pid, AuditOperation.READ
         ),
     )
-    return paginate(
-        errorsdb,
-        sorter.sort(stmt),
-        additional_data={"feed_specific": feed_specific},
-    )
+    return paginate(errorsdb, sorter.sort(stmt))
+
+
+# @router.get(
+#     "/{pid}/messages",
+#     response_model=FeedMessagesPage,
+#     dependencies=[Security(auth.permission(Permissions.READ_RECORDS))],
+# )
+# def patient_messages(
+#     patient_record: PatientRecord = Depends(_get_patientrecord),
+#     since: datetime.datetime | None = None,
+#     until: datetime.datetime | None = None,
+#     status: list[str] | None = QueryParam(None),
+#     channel: list[str] | None = QueryParam(None),
+#     feed_filter: Literal["auto", "feed", "all"] = "all",
+#     user: UKRDCUser = Security(get_current_user),
+#     errorsdb: Session = Depends(get_errorsdb),
+#     sorter: SQLASorter = ERROR_SORTER,
+#     audit: Auditer = Depends(get_auditer),
+# ):
+#     """
+#     Retreive a list of messages related to a particular patient record.
+#     By default returns message created within the last 365 days.
+
+#     `feed_filter` controls filtering by the record's feed:
+#     - all: all messages for the patient at the record's facility (default)
+#     - feed: only messages whose source matches the record's sending extract
+#     - auto: feed if any such messages exist, otherwise all (for the initial frontend request)
+#     """
+
+#     def build_stmt(sending_extract: str | None = None):
+#         stmt = select_messages_related_to_patientrecord(
+#             patient_record,
+#             statuses=status,
+#             channels=channel,
+#             since=since,
+#             until=until,
+#             sending_extract=sending_extract,
+#         )
+#         return apply_message_list_permissions(stmt, user)
+
+#     feed_specific = False
+#     if feed_filter == "feed":
+#         feed_specific = True
+#     elif feed_filter == "auto":
+#         # Older messages may have no source, so only filter if there's at least one match
+#         first_feed_message = errorsdb.scalars(
+#             build_stmt(patient_record.sendingextract).limit(1)
+#         ).first()
+#         feed_specific = first_feed_message is not None
+
+#     stmt = build_stmt(patient_record.sendingextract if feed_specific else None)
+
+#     # Add audit events
+#     audit.add_event(
+#         Resource.MESSAGES,
+#         None,
+#         AuditOperation.READ,
+#         parent=audit.add_event(
+#             Resource.PATIENT_RECORD, patient_record.pid, AuditOperation.READ
+#         ),
+#     )
+#     return paginate(
+#         errorsdb,
+#         sorter.sort(stmt),
+#         additional_data={"feed_specific": feed_specific},
+#     )
 
 
 @router.get(

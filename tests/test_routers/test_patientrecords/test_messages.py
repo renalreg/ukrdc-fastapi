@@ -27,40 +27,29 @@ def _add_feed_messages(errorsdb_session):
     errorsdb_session.commit()
 
 
-async def test_record_messages_feed(client_superuser, errorsdb_session):
-    _add_feed_messages(errorsdb_session)
-
-    response = await client_superuser.get(f"{MESSAGES_URL}?feed_filter=feed")
-
-    assert response.status_code == 200
-    assert {item["id"] for item in response.json()["items"]} == {101}
-    assert response.json()["feedSpecific"] is True
-
-
-async def test_record_messages_auto_with_matches(client_superuser, errorsdb_session):
-    _add_feed_messages(errorsdb_session)
-
-    response = await client_superuser.get(f"{MESSAGES_URL}?feed_filter=auto")
-
-    assert response.status_code == 200
-    assert {item["id"] for item in response.json()["items"]} == {101}
-    assert response.json()["feedSpecific"] is True
-
-
-async def test_record_messages_auto_without_matches(client_superuser):
-    # Fixture messages 1 and 2 have no source, so auto falls back to all
-    response = await client_superuser.get(f"{MESSAGES_URL}?feed_filter=auto")
-
-    assert response.status_code == 200
-    assert {item["id"] for item in response.json()["items"]} == {1, 2}
-    assert response.json()["feedSpecific"] is False
-
-
 async def test_record_messages_all(client_superuser, errorsdb_session):
     _add_feed_messages(errorsdb_session)
 
-    response = await client_superuser.get(f"{MESSAGES_URL}?feed_filter=all")
+    response = await client_superuser.get(MESSAGES_URL)
 
     assert response.status_code == 200
+    # Default - every message for the patient at the unit, including null sources (1, 2)
     assert {item["id"] for item in response.json()["items"]} == {1, 2, 101, 102}
-    assert response.json()["feedSpecific"] is False
+
+
+async def test_record_messages_feed_only(client_superuser, errorsdb_session):
+    _add_feed_messages(errorsdb_session)
+
+    response = await client_superuser.get(f"{MESSAGES_URL}?feed_only=true")
+
+    assert response.status_code == 200
+    # Only the record's own feed - not the PV message at the same unit, or null sources
+    assert {item["id"] for item in response.json()["items"]} == {101}
+
+
+async def test_record_messages_feed_only_no_matches(client_superuser):
+    # Fixture messages 1 and 2 have no source, so nothing matches the feed
+    response = await client_superuser.get(f"{MESSAGES_URL}?feed_only=true")
+
+    assert response.status_code == 200
+    assert response.json()["items"] == []

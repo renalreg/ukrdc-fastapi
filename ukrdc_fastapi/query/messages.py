@@ -210,6 +210,7 @@ def select_messages_related_to_patientrecord(
         until=until,
     )
 
+    # Optionally keep only messages from the record's own feed
     if sending_extract is not None:
         stmt = stmt.where(Message.source == sending_extract)
 
