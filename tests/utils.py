@@ -1,5 +1,6 @@
 import datetime
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from ukrdc_sqla.empi import LinkRecord, MasterRecord, Person, PidXRef
 from ukrdc_sqla.ukrdc import (
@@ -17,6 +18,27 @@ def days_ago(days: int):
     dt = datetime.datetime.now() - datetime.timedelta(days=days)
     # Strip time from datetime
     return datetime.datetime(year=dt.year, month=dt.month, day=dt.day)
+
+
+def _get_or_add_master_record(jtrace: Session, master_record: MasterRecord) -> int:
+    """
+    Return the ID of the master record with this national ID, adding
+    `master_record` only if there isn't one yet.
+
+    masterrecord (nationalid, nationalidtype) is unique, so patient records
+    that share a UKRDC ID or NHS number must link to the same master record.
+    """
+    existing_id = jtrace.scalar(
+        select(MasterRecord.id).where(
+            MasterRecord.nationalid == master_record.nationalid,
+            MasterRecord.nationalidtype == master_record.nationalidtype,
+        )
+    )
+    if existing_id is not None:
+        return existing_id
+
+    jtrace.add(master_record)
+    return master_record.id
 
 
 def create_basic_patient(
@@ -83,28 +105,34 @@ def create_basic_patient(
 
     ukrdc3.add(record)
 
-    master_record_ukrdc = MasterRecord(
-        id=id_,
-        status=0,
-        lastupdated=datetime.datetime(2020, 3, 16),
-        givenname=given_name,
-        surname=family_name,
-        dateofbirth=birth_time,
-        nationalid=ukrdcid,
-        nationalidtype="UKRDC",
-        effectivedate=datetime.datetime(2020, 3, 16),
+    master_id_ukrdc = _get_or_add_master_record(
+        jtrace,
+        MasterRecord(
+            id=id_,
+            status=0,
+            lastupdated=datetime.datetime(2020, 3, 16),
+            givenname=given_name,
+            surname=family_name,
+            dateofbirth=birth_time,
+            nationalid=ukrdcid,
+            nationalidtype="UKRDC",
+            effectivedate=datetime.datetime(2020, 3, 16),
+        ),
     )
 
-    master_record_nhs = MasterRecord(
-        id=id_ + 100,
-        status=0,
-        lastupdated=datetime.datetime(2020, 3, 16),
-        givenname=given_name,
-        surname=family_name,
-        dateofbirth=birth_time,
-        nationalid=nhs_number,
-        nationalidtype="NHS",
-        effectivedate=datetime.datetime(2020, 3, 16),
+    master_id_nhs = _get_or_add_master_record(
+        jtrace,
+        MasterRecord(
+            id=id_ + 100,
+            status=0,
+            lastupdated=datetime.datetime(2020, 3, 16),
+            givenname=given_name,
+            surname=family_name,
+            dateofbirth=birth_time,
+            nationalid=nhs_number,
+            nationalidtype="NHS",
+            effectivedate=datetime.datetime(2020, 3, 16),
+        ),
     )
 
     person = Person(
@@ -127,7 +155,7 @@ def create_basic_patient(
     link_record_ukrdc = LinkRecord(
         id=id_,
         personid=id_,
-        masterid=id_,
+        masterid=master_id_ukrdc,
         linktype=0,
         linkcode=0,
         lastupdated=datetime.datetime(2019, 1, 1),
@@ -136,14 +164,12 @@ def create_basic_patient(
     link_record_nhs = LinkRecord(
         id=id_ + 100,
         personid=id_,
-        masterid=id_ + 100,
+        masterid=master_id_nhs,
         linktype=0,
         linkcode=0,
         lastupdated=datetime.datetime(2019, 1, 1),
     )
 
-    jtrace.add(master_record_ukrdc)
-    jtrace.add(master_record_nhs)
     jtrace.add(person)
     jtrace.add(xref)
     jtrace.add(link_record_ukrdc)
