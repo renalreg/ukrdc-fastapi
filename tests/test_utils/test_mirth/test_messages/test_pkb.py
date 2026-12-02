@@ -52,7 +52,7 @@ def test_build_pkb_sync_message(ukrdc3_session):
     record = ukrdc3_session.get(PatientRecord, pid_1)
 
     messages = build_pkb_sync_messages(record, ukrdc3_session)
-    assert messages == [
+    expected = [
         "<result><msg_type>ADT_A28</msg_type><pid>PYTEST01PV</pid></result>",
         "<result><msg_type>MDM_T02_CP</msg_type><pid>PYTEST01PV</pid></result>",
         "<result><msg_type>MDM_T02_DOC</msg_type><pid>PYTEST01PV</pid><id>DOCUMENT_PDF</id></result>",
@@ -63,6 +63,12 @@ def test_build_pkb_sync_message(ukrdc3_session):
         "<result><msg_type>ORU_R01_OBS</msg_type><pid>PYTEST01PV</pid><id>OBSERVATION_DIA_1</id></result>",
         "<result><msg_type>ORU_R01_OBS</msg_type><pid>PYTEST01PV</pid><id>OBSERVATION_SYS_1</id></result>",
     ]
+
+    # Message types are built in a fixed order, but the order of items within a
+    # type comes from the database and depends on its collation (Windows sorts
+    # OBSERVATION_DIA_1 before OBSERVATION1, Linux the other way round)
+    assert _get_message_types(messages) == _get_message_types(expected)
+    assert sorted(messages) == sorted(expected)
 
 
 def test_build_pkb_sync_message_no_membership(ukrdc3_session):
