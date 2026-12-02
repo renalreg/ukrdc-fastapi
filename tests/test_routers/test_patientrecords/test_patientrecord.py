@@ -9,10 +9,14 @@ def _create_related_records(ukrdc3_session, jtrace_session):
     f1 = "TSF01"
     f2 = "TSF02"
     dob = datetime(1975, 10, 9)
-    nhs = "888888885"
-    localno = "00000000B"
+    # Own NHS number rather than patient 4's (888888885), so these records
+    # share JTRACE master records only with each other
+    nhs = "888888851"
     given = "GIVENNAME5"
     family = "FAMILYNAME5"
+
+    # Local IDs must be unique per (sendingfacility, sendingextract), and
+    # conftest already uses 00000000A/00000000B at TSF01 and TSF02
 
     # Basic record under facility 1
     create_basic_patient(
@@ -22,7 +26,7 @@ def _create_related_records(ukrdc3_session, jtrace_session):
         nhs,
         f1,
         "UKRDC",
-        localno,
+        "00000000C",
         family,
         given,
         dob,
@@ -38,7 +42,7 @@ def _create_related_records(ukrdc3_session, jtrace_session):
         nhs,
         f1,
         "UKRDC",
-        localno,
+        "00000000D",
         family,
         given,
         dob,
@@ -54,7 +58,7 @@ def _create_related_records(ukrdc3_session, jtrace_session):
         nhs,
         f2,
         "UKRDC",
-        localno,
+        "00000000E",
         family,
         given,
         dob,
@@ -70,7 +74,7 @@ def _create_related_records(ukrdc3_session, jtrace_session):
         nhs,
         "PKB",
         "UKRDC",
-        localno,
+        "00000000F",
         family,
         given,
         dob,
