@@ -167,6 +167,7 @@ def patient_messages(
     until: datetime.datetime | None = None,
     status: list[str] | None = QueryParam(None),
     channel: list[str] | None = QueryParam(None),
+    feed_only: bool = False,
     user: UKRDCUser = Security(get_current_user),
     errorsdb: Session = Depends(get_errorsdb),
     sorter: SQLASorter = ERROR_SORTER,
@@ -175,6 +176,9 @@ def patient_messages(
     """
     Retreive a list of messages related to a particular patient record.
     By default returns message created within the last 365 days.
+
+    If `feed_only` is true, only messages whose source matches the record's
+    sending extract are returned.
     """
     stmt = select_messages_related_to_patientrecord(
         patient_record,
@@ -182,6 +186,7 @@ def patient_messages(
         channels=channel,
         since=since,
         until=until,
+        sending_extract=(patient_record.sendingextract if feed_only else None),
     )
     stmt = apply_message_list_permissions(stmt, user)
 
