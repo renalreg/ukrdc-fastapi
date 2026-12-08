@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.16.0](https://github.com/renalreg/ukrdc-fastapi/compare/v6.15.1...v6.16.0) (2026-12-08)
+
+
+### Features
+
+* **UK-395:** filter patient record messages by feed ([#1432](https://github.com/renalreg/ukrdc-fastapi/issues/1432)) ([9dbf51e](https://github.com/renalreg/ukrdc-fastapi/commit/9dbf51e2613403867b511578b2b390fbe6cb0212))
+
 ## [6.15.1](https://github.com/renalreg/ukrdc-fastapi/compare/v6.15.0...v6.15.1) (2026-11-25)
 
 
