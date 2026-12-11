@@ -2151,14 +2151,14 @@ psutil = {version = ">=4.0.0", markers = "sys_platform != \"cygwin\""}
 
 [[package]]
 name = "mirth-client"
-version = "5.0.0"
+version = "5.1.0"
 description = "Basic Python interface for Mirth Connect"
 optional = false
 python-versions = "<4.0,>=3.9"
 groups = ["main"]
 files = [
-    {file = "mirth_client-5.0.0-py3-none-any.whl", hash = "sha256:783ac63611b10eff2f2ef425edb169227cabfcc0b01a3909fdaf18136a2c82cb"},
-    {file = "mirth_client-5.0.0.tar.gz", hash = "sha256:330a1b324a14ff9f354c30bbe7538aa862e3e40ab7ecb46f264d3dc3882beb77"},
+    {file = "mirth_client-5.1.0-py3-none-any.whl", hash = "sha256:0991cab0a0a29a80d8ac4c4e21e42e36e5911f40bbc1404ccbbaaa11bafc3fa4"},
+    {file = "mirth_client-5.1.0.tar.gz", hash = "sha256:9615548cef20f37bfc49f4c0ab49274586e4ff3aaa5f861ba87b39318744be2b"},
 ]
 
 [package.dependencies]
@@ -4749,4 +4749,4 @@ propcache = ">=0.2.1"
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<4.0"
-content-hash = "31e6838decd8038d0ae8e358f5a2b81246f43ecbf9cb7eded4d8fc635e3e4518"
+content-hash = "a5a22f22b3a0157ad93c908b92acadbbe076401a5833d7f28c0c43b8ad29577f"
