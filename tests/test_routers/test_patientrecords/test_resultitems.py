@@ -28,6 +28,57 @@ async def test_resultitems_list_filtered_service_id(client_superuser):
     assert response.status_code == 200
 
 
+async def test_resultitems_list_order(client_superuser, ukrdc3_session):
+    # Results are sorted by observation time (newest first),
+    # then alphabetically by type (service ID), then by result ID
+    newer = datetime.datetime(2026, 1, 2, 9, 0)
+    older = datetime.datetime(2026, 1, 1, 9, 0)
+    ukrdc3_session.add(
+        LabOrder(
+            id="LABORDER_ORDERING",
+            enteredatcode="TSF02",
+            pid="PYTEST01PV",
+            externalid="EXTERNAL_ID_ORDERING",
+            ordercategorycode="ORDER_CATEGORY",
+            specimencollectedtime=older,
+        )
+    )
+    # Inserted out of order, so the test fails if the sort is removed
+    results = [
+        ("RESULTITEM_ORDERING_4", "SERVICE_ID_A", newer),
+        ("RESULTITEM_ORDERING_1", "SERVICE_ID_C", newer),
+        ("RESULTITEM_ORDERING_3", "SERVICE_ID_B", newer),
+        ("RESULTITEM_ORDERING_2", "SERVICE_ID_A", newer),
+        ("RESULTITEM_ORDERING_5", "SERVICE_ID_A", older),
+    ]
+    for result_id, service_id, observation_time in results:
+        ukrdc3_session.add(
+            ResultItem(
+                id=result_id,
+                order_id="LABORDER_ORDERING",
+                serviceidcodestd="SERVICE_ID_STD",
+                serviceidcode=service_id,
+                serviceiddesc="SERVICE_ID_DESCRIPTION",
+                resultvalue="VALUE",
+                resultvalueunits="VALUE_UNITS",
+                observationtime=observation_time,
+            )
+        )
+    ukrdc3_session.commit()
+
+    response = await client_superuser.get(
+        f"{configuration.base_url}/patientrecords/PYTEST01PV/results?order_id=LABORDER_ORDERING"
+    )
+    assert response.status_code == 200
+    assert [item["id"] for item in response.json()["items"]] == [
+        "RESULTITEM_ORDERING_2",
+        "RESULTITEM_ORDERING_4",
+        "RESULTITEM_ORDERING_3",
+        "RESULTITEM_ORDERING_1",
+        "RESULTITEM_ORDERING_5",  # older, so last even though it's SERVICE_ID_A
+    ]
+
+
 async def test_record_resultitems_denied(client_authenticated):
     response = await client_authenticated.get(
         f"{configuration.base_url}/patientrecords/PYTEST03PV/results"
