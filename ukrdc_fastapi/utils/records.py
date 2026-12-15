@@ -7,6 +7,9 @@ INFORMATIONAL_FACILITIES = ("TRACING", "NHSBT")
 # Facilities that do not correspond to real hospitals, i.e. membership or informational only
 ABSTRACT_FACILITIES = MEMBERSHIP_FACILITIES + INFORMATIONAL_FACILITIES
 
+# Memberships with no live feed, whose demographics can be updated
+DEMOGRAPHICS_UPDATABLE_FACILITIES = ("PKB", "MRC", "PV")
+
 
 def record_is_survey(record: PatientRecord):
     """All SURVEY extracts are survey records"""
@@ -52,3 +55,16 @@ def record_is_data(record: PatientRecord):
         or record_is_informational(record)
         or record_is_membership(record)
     )
+
+
+def record_allows_demographics_update(record: PatientRecord):
+    """
+    Demographics can only be updated for records with no live feed:
+    PKB, MRC and PV memberships, and migrated records.
+    """
+    if (
+        record.sendingfacility in DEMOGRAPHICS_UPDATABLE_FACILITIES
+        and record.sendingextract == "UKRDC"
+    ):
+        return True
+    return record_is_migrated(record)
