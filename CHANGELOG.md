@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.16.1](https://github.com/renalreg/ukrdc-fastapi/compare/v6.16.0...v6.16.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **UK-516:** make results list order deterministic ([#1439](https://github.com/renalreg/ukrdc-fastapi/issues/1439)) ([6a2c909](https://github.com/renalreg/ukrdc-fastapi/commit/6a2c9099a09a7df95dd5017c7e1098d5b32a9688))
+
 ## [6.16.0](https://github.com/renalreg/ukrdc-fastapi/compare/v6.15.1...v6.16.0) (2026-12-08)
 
 
