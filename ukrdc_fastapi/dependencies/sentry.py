@@ -40,7 +40,9 @@ def add_sentry(app: FastAPI):
                 FastApiIntegration(),
                 RedisIntegration(),
                 SqlalchemyIntegration(),
-                LoggingIntegration(level=None, event_level=logging.ERROR),# No longer enabled by default in sentry-sdk 3.x.
+                LoggingIntegration(
+                    level=None, event_level=logging.ERROR
+                ),  # No longer enabled by default in sentry-sdk 3.x.
             ],
             traces_sample_rate=1.0,
             environment=configuration.deployment_env,
