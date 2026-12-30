@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Security
+from fastapi import APIRouter, Depends, HTTPException, Security
 from mirth_client.mirth import MirthAPI
 from redis import Redis
 from ukrdc_sqla.ukrdc import PatientRecord
@@ -11,6 +11,7 @@ from ukrdc_fastapi.dependencies.audit import (
     get_auditer,
 )
 from ukrdc_fastapi.dependencies.auth import Permissions, auth
+from ukrdc_fastapi.exceptions import RecordTypeError
 from ukrdc_fastapi.query.mirth.rda import update_patient_demographics
 from ukrdc_fastapi.schemas.requests import DemographicUpdateRequest
 from ukrdc_fastapi.utils.mirth import MirthMessageResponseSchema
@@ -45,14 +46,18 @@ async def patient_update_demographics(
     Returns:
         [type]: [description]
     """
-    response = await update_patient_demographics(
-        patient_record,
-        demographics.name,
-        demographics.birth_time,
-        demographics.gender,
-        demographics.address,
-        mirth,
-        redis,
-    )
+    try:
+        response = await update_patient_demographics(
+            patient_record,
+            demographics.name,
+            demographics.birth_time,
+            demographics.gender,
+            demographics.address,
+            mirth,
+            redis,
+        )
+    except RecordTypeError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
     audit.add_event(Resource.PATIENT_RECORD, patient_record.pid, AuditOperation.UPDATE)
     return response
