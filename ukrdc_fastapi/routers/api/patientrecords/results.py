@@ -64,7 +64,10 @@ def patient_results(
         ),
     )
 
-    return paginate(ukrdc3, sorter.sort(stmt))
+    return paginate(
+        ukrdc3,
+        sorter.sort(stmt).order_by(ResultItem.service_id, ResultItem.id),
+    )
 
 
 @router.get(
