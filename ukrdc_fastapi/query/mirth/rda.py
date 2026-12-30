@@ -4,6 +4,7 @@ from mirth_client.mirth import MirthAPI
 from redis import Redis
 from ukrdc_sqla.ukrdc import PatientRecord
 
+from ukrdc_fastapi.exceptions import RecordTypeError
 from ukrdc_fastapi.query.mirth.base import safe_send_mirth_message_to_name
 from ukrdc_fastapi.schemas.patientrecord.patient import (
     AddressSchema,
@@ -13,8 +14,6 @@ from ukrdc_fastapi.schemas.patientrecord.patient import (
 from ukrdc_fastapi.utils.mirth import MirthMessageResponseSchema
 from ukrdc_fastapi.utils.mirth.messages.rda import build_demographic_update_message
 from ukrdc_fastapi.utils.records import record_allows_demographics_update
-
-from ukrdc_fastapi.exceptions import RecordTypeError
 
 
 async def update_patient_demographics(

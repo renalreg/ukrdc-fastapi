@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException, Security
 from mirth_client.mirth import MirthAPI
 from redis import Redis
 from ukrdc_sqla.ukrdc import PatientRecord
-from ukrdc_fastapi.exceptions import RecordTypeError
 
 from ukrdc_fastapi.dependencies import get_mirth, get_redis
 from ukrdc_fastapi.dependencies.audit import (
@@ -12,6 +11,7 @@ from ukrdc_fastapi.dependencies.audit import (
     get_auditer,
 )
 from ukrdc_fastapi.dependencies.auth import Permissions, auth
+from ukrdc_fastapi.exceptions import RecordTypeError
 from ukrdc_fastapi.query.mirth.rda import update_patient_demographics
 from ukrdc_fastapi.schemas.requests import DemographicUpdateRequest
 from ukrdc_fastapi.utils.mirth import MirthMessageResponseSchema
