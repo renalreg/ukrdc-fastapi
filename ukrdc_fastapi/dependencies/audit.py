@@ -45,6 +45,7 @@ class Resource(Enum):
     WORKITEM = "WORKITEM"
 
     FACILITY = "FACILITY"
+    QUARTERLY_EXTRACT = "QUARTERLY_EXTRACT"
 
 
 class AuditOperation(Enum):

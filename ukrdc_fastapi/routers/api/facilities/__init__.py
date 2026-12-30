@@ -55,11 +55,12 @@ from ukrdc_fastapi.utils.cache import (
 from ukrdc_fastapi.utils.paginate import Page, paginate
 from ukrdc_fastapi.utils.sort import ObjectSorter, SQLASorter
 
-from . import reports, stats
+from . import quarterly_extracts, reports, stats
 
 router = APIRouter(tags=["Facilities"])
 router.include_router(stats.router)
 router.include_router(reports.router)
+router.include_router(quarterly_extracts.router)
 
 
 @router.get("", response_model=list[FacilityDetailsSchema])
